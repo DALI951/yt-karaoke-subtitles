@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Karaoke Subtitles",
+  "version": "1.0.0",
+  "description": "Bring-your-own-key Chrome/Edge extension that translates YouTube subtitles (captions or video audio) into any language with synced word-by-word karaoke highlighting.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "YouTube Karaoke Subtitles",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["src/page-hook.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": [
+        "src/lib/languages.js",
+        "src/lib/track-selector.js",
+        "src/lib/subtitle-parser.js",
+        "src/lib/karaoke-timing.js",
+        "src/content.js"
+      ],
+      "css": ["src/overlay.css"],
+      "world": "ISOLATED",
+      "run_at": "document_start"
+    }
+  ]
+}

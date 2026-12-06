@@ -1,0 +1,247 @@
+/* YouTube Karaoke Subtitle Translator — Player Overlay Styles */
+
+/* Hide YouTube's native CC cleanly without stopping YouTube's caption engine */
+#movie_player.ytkt-hide-native-cc .ytp-caption-window-container {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Main overlay container positioned identically to YouTube's bottom subtitle window */
+#ytkt-overlay {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 2.5%;
+  max-width: 92%;
+  width: max-content;
+  z-index: 62;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  text-align: center;
+  user-select: none;
+  transition: bottom 0.18s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.15s ease;
+
+  /* Dynamic defaults overridden by theme & ResizeObserver */
+  --ytkt-lit: #F9C47D;
+  --ytkt-unlit: #FEFEFE;
+  --ytkt-shadow: rgba(42, 22, 0, 0.95);
+  --ytkt-glow: rgba(249, 196, 125, 0.55);
+  --ytkt-font-size: 24px;
+}
+
+/* Lift gracefully above YouTube's player control bar whenever controls are visible */
+#movie_player:not(.ytp-autohide) #ytkt-overlay,
+#movie_player.ytp-menu-shown #ytkt-overlay {
+  bottom: 62px;
+}
+
+/* Fullscreen control bar is slightly taller */
+#movie_player.ytp-fullscreen:not(.ytp-autohide) #ytkt-overlay {
+  bottom: 78px;
+}
+
+#ytkt-overlay.ytkt-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Individual cue block */
+.ytkt-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.08em 0.35em;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+#ytkt-overlay[data-backdrop="subtle"] .ytkt-cue {
+  background: rgba(8, 8, 12, 0.52);
+  backdrop-filter: blur(4px);
+  padding: 0.18em 0.55em;
+}
+
+#ytkt-overlay[data-backdrop="solid"] .ytkt-cue {
+  background: rgba(8, 8, 12, 0.82);
+  padding: 0.22em 0.62em;
+}
+
+/* Lyric / subtitle line */
+.ytkt-line {
+  display: block;
+  font-size: var(--ytkt-font-size);
+  line-height: 1.42;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: normal;
+  word-wrap: break-word;
+  font-family: "Cairo", "Noto Sans Arabic", "Segoe UI", "Tahoma", "YouTube Noto", Roboto, Arial, sans-serif;
+  text-align: center;
+}
+
+.ytkt-line[dir="rtl"] {
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+.ytkt-line[dir="ltr"] {
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
+/* Word tokens: whole Arabic words stay inside one span so cursive shaping NEVER breaks */
+.ytkt-word {
+  display: inline;
+  color: var(--ytkt-unlit);
+  text-shadow:
+    1px 1px 0 var(--ytkt-shadow),
+    -1px -1px 0 var(--ytkt-shadow),
+    1px -1px 0 var(--ytkt-shadow),
+    -1px 1px 0 var(--ytkt-shadow),
+    0 2px 4px rgba(0, 0, 0, 0.85),
+    0 0 2px var(--ytkt-shadow);
+  transition: color 0.08s ease-out, text-shadow 0.11s ease-out, filter 0.11s ease-out;
+}
+
+/* Currently spoken word: bright lit color + soft luminous karaoke glow */
+.ytkt-word[data-state="active"] {
+  color: var(--ytkt-lit);
+  filter: brightness(1.08);
+  text-shadow:
+    1px 1px 0 var(--ytkt-shadow),
+    -1px -1px 0 var(--ytkt-shadow),
+    1px -1px 0 var(--ytkt-shadow),
+    -1px 1px 0 var(--ytkt-shadow),
+    0 0 10px var(--ytkt-glow),
+    0 0 18px var(--ytkt-glow),
+    0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Already spoken word: stays solidly lit just like the English karaoke track */
+.ytkt-word[data-state="lit"] {
+  color: var(--ytkt-lit);
+  text-shadow:
+    1px 1px 0 var(--ytkt-shadow),
+    -1px -1px 0 var(--ytkt-shadow),
+    1px -1px 0 var(--ytkt-shadow),
+    -1px 1px 0 var(--ytkt-shadow),
+    0 0 4px var(--ytkt-glow),
+    0 2px 4px rgba(0, 0, 0, 0.88);
+}
+
+/* Optional subtle original-language line underneath (OFF by default) */
+.ytkt-original-line {
+  display: block;
+  margin-top: 0.16em;
+  font-size: calc(var(--ytkt-font-size) * 0.62);
+  line-height: 1.25;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow:
+    1px 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 4px rgba(0, 0, 0, 0.9);
+  font-family: "YouTube Noto", Roboto, Arial, sans-serif;
+}
+
+/* Subtle non-intrusive status toast (auto-fades once translation is ready) */
+#ytkt-toast {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 64;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 16, 22, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  color: #f4f4f8;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+#ytkt-toast.ytkt-toast-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#ytkt-toast.ytkt-toast-error {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+
+.ytkt-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(249, 196, 125, 0.3);
+  border-top-color: #F9C47D;
+  animation: ytkt-spin 0.7s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+#ytkt-toast:not(.ytkt-toast-loading) .ytkt-spinner {
+  display: none;
+}
+
+@keyframes ytkt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Native-feeling 1-click toggle button in YouTube's player control bar */
+.ytkt-player-btn {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.72);
+  padding: 0;
+  vertical-align: top;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.ytkt-player-btn:hover {
+  color: #ffffff;
+}
+
+.ytkt-player-btn.ytkt-btn-active {
+  color: #F9C47D;
+}
+
+.ytkt-player-btn.ytkt-btn-active::after {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #F9C47D;
+}
+
+.ytkt-player-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}

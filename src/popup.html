@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Karaoke Subtitles</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">YT Karaoke Subtitles</h1>
+          <p class="brand-sub">Synced live karaoke subtitles</p>
+        </div>
+      </div>
+      <label class="switch" id="enabledSwitchWrap" title="Enable or disable translated karaoke subtitles">
+        <input type="checkbox" id="enabledToggle" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <!-- First-Launch / Missing API Key Gate -->
+    <section class="card gate-card" id="apiKeyGate" hidden>
+      <div class="gate-badge">Setup Required</div>
+      <h2 class="gate-title">Enter your Gemini API key</h2>
+      <p class="gate-desc">
+        No API keys are bundled with this extension. Get a free key from
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="accent-link">Google AI Studio</a>
+        and paste it below to start translating YouTube subtitles.
+      </p>
+
+      <div class="field">
+        <label for="gateApiKeyInput">Gemini API Key</label>
+        <div class="input-row">
+          <input
+            type="password"
+            id="gateApiKeyInput"
+            class="text-input"
+            placeholder="AIza... or AQ...."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" id="gateToggleVisBtn" class="icon-btn" title="Show or hide key" aria-label="Show or hide API key">
+            👁
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="gateModelSelect">Gemini Model</label>
+        <select id="gateModelSelect"></select>
+      </div>
+
+      <div class="gate-feedback" id="gateFeedback" hidden></div>
+
+      <button type="button" id="gateSaveTestBtn" class="primary-btn">Save &amp; Test Key</button>
+      <div class="gate-actions-row">
+        <button type="button" id="gateSaveOnlyBtn" class="link-btn">Save without testing</button>
+        <button type="button" id="gateCancelBtn" class="link-btn" hidden>Cancel</button>
+      </div>
+
+      <p class="privacy-note">Stored strictly on your device in local browser storage.</p>
+    </section>
+
+    <!-- Main Controls (visible once an API key is saved) -->
+    <div class="main-controls" id="mainControls" hidden>
+      <section class="banner-ok" id="setupDoneBanner" hidden>
+        API key saved! Open any YouTube video to start synced karaoke subtitles.
+      </section>
+
+      <!-- Live Video Status Card -->
+      <section class="status-card" id="statusCard" data-phase="idle">
+        <div class="status-row">
+          <span class="status-dot" id="statusDot"></span>
+          <div class="status-text-wrap">
+            <div class="status-main" id="statusMain">Open a YouTube video</div>
+            <div class="status-sub" id="statusSub">Works on videos with or without captions</div>
+          </div>
+          <button type="button" id="retranslateBtn" class="icon-btn" title="Re-translate current video" hidden>
+            ↻
+          </button>
+        </div>
+      </section>
+
+      <!-- Language & Model Selection -->
+      <section class="card">
+        <div class="field">
+          <label for="targetLangSelect">Target Language</label>
+          <select id="targetLangSelect"></select>
+        </div>
+        <div class="field">
+          <label for="modelSelect">Gemini Model</label>
+          <select id="modelSelect"></select>
+        </div>
+      </section>
+
+      <!-- Visual Customization -->
+      <section class="card">
+        <div class="section-title">Karaoke Appearance</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="themeSelect">Highlight Color</label>
+            <select id="themeSelect"></select>
+          </div>
+          <div class="field">
+            <label for="backdropSelect">Background</label>
+            <select id="backdropSelect">
+              <option value="none">Outline Only (Native)</option>
+              <option value="subtle">Subtle Blur</option>
+              <option value="solid">Dark Pill</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="fontScaleRange">Subtitle Size</label>
+            <span class="value-badge" id="fontScaleValue">100%</span>
+          </div>
+          <input type="range" id="fontScaleRange" min="0.8" max="1.5" step="0.05" value="1.0" />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="showOriginalCheck" />
+          <span>Also show original subtitle line underneath</span>
+        </label>
+      </section>
+
+      <!-- Compact API Key Management -->
+      <section class="card key-summary-card">
+        <div class="key-summary-row">
+          <div>
+            <div class="section-title">Gemini API Key</div>
+            <div class="key-masked" id="keyMaskedLabel">Saved • ••••</div>
+          </div>
+          <div class="key-btns">
+            <button type="button" id="testKeyBtn" class="mini-btn">Test</button>
+            <button type="button" id="changeKeyBtn" class="mini-btn">Change</button>
+            <button type="button" id="clearKeyBtn" class="mini-btn danger-btn">Clear</button>
+          </div>
+        </div>
+        <div class="gate-feedback" id="inlineKeyFeedback" hidden></div>
+      </section>
+
+      <footer class="footer">
+        <span class="cache-info" id="cacheInfo">0 videos cached</span>
+        <button type="button" id="clearCacheBtn" class="link-btn">Clear cache</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="lib/languages.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

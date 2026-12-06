@@ -1,0 +1,55 @@
+name: Test & Release Extension
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run unit & integrity tests
+        run: node --test tests/*.test.js
+
+      - name: Verify JS syntax
+        run: |
+          for f in src/*.js src/lib/*.js; do
+            node --check "$f"
+          done
+
+      - name: Package extension archive
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          mkdir -p dist
+          zip -r "dist/yt-karaoke-subtitles-v${VERSION}.zip" manifest.json icons src README.md
+          cp "dist/yt-karaoke-subtitles-v${VERSION}.zip" dist/yt-karaoke-subtitles-latest.zip
+          ls -lh dist/
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yt-karaoke-subtitles-zip
+          path: dist/*.zip
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true
