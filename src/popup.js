@@ -20,6 +20,7 @@
     enabledToggle: document.getElementById('enabledToggle'),
     apiKeyGate: document.getElementById('apiKeyGate'),
     gateApiKeyInput: document.getElementById('gateApiKeyInput'),
+    gatePasteBtn: document.getElementById('gatePasteBtn'),
     gateToggleVisBtn: document.getElementById('gateToggleVisBtn'),
     gateModelSelect: document.getElementById('gateModelSelect'),
     gateFeedback: document.getElementById('gateFeedback'),
@@ -265,6 +266,26 @@
   }
 
   function bindEvents() {
+    els.gatePasteBtn.addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+          setFeedback(els.gateFeedback, 'Clipboard access unavailable — paste with Ctrl+V.', 'err');
+          els.gateApiKeyInput.focus();
+          return;
+        }
+        const text = (await navigator.clipboard.readText() || '').trim();
+        if (!text) {
+          setFeedback(els.gateFeedback, 'Your clipboard is empty. Copy your Gemini API key first.', 'err');
+          return;
+        }
+        els.gateApiKeyInput.value = text;
+        setFeedback(els.gateFeedback, `Pasted key (${maskApiKey(text)}) — click Save & Test Key.`, 'ok');
+      } catch (_) {
+        setFeedback(els.gateFeedback, 'Could not read clipboard — press Ctrl+V in the box.', 'err');
+        els.gateApiKeyInput.focus();
+      }
+    });
+
     els.gateToggleVisBtn.addEventListener('click', () => {
       const isHidden = els.gateApiKeyInput.type === 'password';
       els.gateApiKeyInput.type = isHidden ? 'text' : 'password';

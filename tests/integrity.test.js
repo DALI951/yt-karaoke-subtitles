@@ -42,10 +42,11 @@ test('repository contains no embedded API keys or personal local paths', () => {
 test('popup exposes first-launch API key gate and manifest version is valid', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(manifest.version, '1.0.1');
 
   const html = fs.readFileSync(path.join(ROOT, 'src', 'popup.html'), 'utf8');
   assert.match(html, /id="apiKeyGate"/);
   assert.match(html, /id="gateApiKeyInput"/);
+  assert.match(html, /id="gatePasteBtn"/);
   assert.match(html, /id="gateSaveTestBtn"/);
 });
